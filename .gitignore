@@ -1,0 +1,39 @@
+# Katalogi kompilacji
+build/
+build-*/
+cmake-build-*/
+debug/
+release/
+
+# Qt Creator
+.qtcreator/
+*.user
+*.user.*
+*.pro.user
+*.autosave
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+CMakeUserPresets.json
+
+# Pliki wynikowe kompilacji
+*.exe
+*.dll
+*.o
+*.obj
+*.a
+*.lib
+*.pdb
+*.so
+
+# Wygenerowane pliki Qt
+moc_*.cpp
+qrc_*.cpp
+ui_*.h
+
+# Pliki systemowe
+.DS_Store
+Thumbs.db
