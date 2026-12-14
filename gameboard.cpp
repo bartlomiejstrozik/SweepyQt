@@ -116,40 +116,32 @@ int GameBoard::getPlayerCol() const
 
 void GameBoard::movePlayerRight()
 {
-    if(playerCol < boardWidth -1)
-    {
-        cells[playerRow][playerCol]->setHighlighted(false);
-        playerCol++;
-        cells[playerRow][playerCol]->setHighlighted(true);
-    }
+    movePlayer(0, 1);
 }
 
 void GameBoard::movePlayerLeft()
 {
-    if(playerCol > 0)
-    {
-        cells[playerRow][playerCol]->setHighlighted(false);
-        playerCol--;
-        cells[playerRow][playerCol]->setHighlighted(true);
-    }
+    movePlayer(0, -1);
 }
 
 void GameBoard::movePlayerDown()
 {
-    if(playerRow < boardHeight -1)
-    {
-        cells[playerRow][playerCol]->setHighlighted(false);
-        playerRow++;
-        cells[playerRow][playerCol]->setHighlighted(true);
-    }
+    movePlayer(1, 0);
 }
 
 void GameBoard::movePlayerUp()
 {
-    if(playerRow > 0)
+    movePlayer(-1, 0);
+}
+
+void GameBoard::movePlayer(int dr, int dc)
+{
+    if((playerRow + dr >= 0) && (playerRow + dr < boardWidth)
+        && (playerCol + dc >= 0) && (playerCol + dc < boardHeight))
     {
         cells[playerRow][playerCol]->setHighlighted(false);
-        playerRow--;
+        playerRow += dr;
+        playerCol += dc;
         cells[playerRow][playerCol]->setHighlighted(true);
     }
 }

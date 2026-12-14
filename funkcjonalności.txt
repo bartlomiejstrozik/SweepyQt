@@ -1,0 +1,8 @@
+Funkcjonalność					Opis commita
+Losowanie min					Implement random mine generation
+Obliczanie sąsiednich min	Implement adjacent mine counting
+Grafiki kafelków					Add graphical cell resources
+Poruszanie gracza				Implement player movement
+Odkrywanie pól					Implement cell uncovering
+Flagowanie min					Implement mine flagging
+Naprawa błędu					Fix board indexing

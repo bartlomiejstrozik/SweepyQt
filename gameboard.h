@@ -23,6 +23,7 @@ private slots:
     void movePlayerLeft();
     void movePlayerDown();
     void movePlayerUp();
+    void movePlayer(int dr, int dc);
 
 private:
     int boardWidth;
