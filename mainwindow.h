@@ -14,6 +14,9 @@ private slots:
     void newGame();
 
 private:
+    void setupMenu();
+    void startGame();
+
     int boardWidth = 10;
     int boardHeight = 10;
 };
