@@ -12,85 +12,25 @@ GameBoard::GameBoard(int width, int height, QWidget *parent)
     : QWidget(parent),
     boardWidth(width),
     boardHeight(height),
+    totalNumberOfMines(static_cast<int>(
+        width * height * fillingRatio)),
     playerRow(boardHeight-1),
     playerCol(0)
 {
-    QGridLayout *grid = new QGridLayout(this);
 
-    grid->setSpacing(1);
-    grid->setContentsMargins(0,0,0,0);
+    // Przygotuj obiekty komórek planszy, aby były gotowe na ustawienie na nich ewentualnej miny
+    // lub podświetlenia dla gracza
+    createCells();
 
-    cells.resize(boardHeight);
+    // Przygotuj liczbę min według współczynnika, w odpowiedni sposób zapełnij nimi planszę
+    // i potwarzaj do skutku aż plansza będzie poprawnie zainicjalizowana
+    initializeBoard();
 
-    for(int row = 0; row < boardHeight; row++)
-    {
-
-        cells[row].resize(boardWidth);
-
-        for(int col=0; col < boardWidth; col++)
-        {
-            Cell *tile = new Cell(tileSize, this);
-            cells[row][col] = tile;
-
-            grid->addWidget(tile, row, col);
-
-        }
-    }
-
-    spawnMines();
-    assignNumberOfMinesAroundToCells();
-
-    //Podświetlenie startowej pozycji gracza
+    // Podświetlenie startowej pozycji gracza
     cells[playerRow][playerCol]->setHighlighted(true);
 
-    setFixedSize(
-        boardWidth * tileSize + boardWidth -1,
-        boardHeight * tileSize + boardHeight -1
-    );
-
-    //Obsługa strzałki w prawo
-    QShortcut* rightShortcut = new QShortcut(
-        QKeySequence(Qt::Key_Right), this
-    );
-
-    //Obsługa strzałki w lewo
-    QShortcut* leftShortcut = new QShortcut(
-        QKeySequence(Qt::Key_Left), this
-    );
-
-    //Obsługa strzałki w dół
-    QShortcut* downShortcut = new QShortcut(
-        QKeySequence(Qt::Key_Down), this
-    );
-
-    //Obsługa strzałki w górę
-    QShortcut* upShortcut = new QShortcut(
-        QKeySequence(Qt::Key_Up), this
-    );
-
-    rightShortcut->setContext(Qt::WindowShortcut);
-    rightShortcut->setAutoRepeat(false);
-
-    leftShortcut->setContext(Qt::WindowShortcut);
-    leftShortcut->setAutoRepeat(false);
-
-    downShortcut->setContext(Qt::WindowShortcut);
-    downShortcut->setAutoRepeat(false);
-
-    upShortcut->setContext(Qt::WindowShortcut);
-    upShortcut->setAutoRepeat(false);
-
-    connect(rightShortcut, &QShortcut::activated,
-            this, &GameBoard::movePlayerRight);
-
-    connect(leftShortcut, &QShortcut::activated,
-            this, &GameBoard::movePlayerLeft);
-
-    connect(downShortcut, &QShortcut::activated,
-            this, &GameBoard::movePlayerDown);
-
-    connect(upShortcut, &QShortcut::activated,
-            this, &GameBoard::movePlayerUp);
+    // Ustawienie obsługi przycisków gracza
+    setupShortcuts();
 }
 
 Cell *GameBoard::getCell(int row, int col) const
@@ -114,6 +54,17 @@ int GameBoard::getPlayerCol() const
     return playerCol;
 }
 
+int GameBoard::getTotalNumberOfMines() const
+{
+    return totalNumberOfMines;
+}
+
+int GameBoard::getRemainingMines() const
+{
+    return remainingMines;
+}
+
+// Funkcje służące do przemieszczania gracza po planszy
 void GameBoard::movePlayerRight()
 {
     movePlayer(0, 1);
@@ -136,8 +87,8 @@ void GameBoard::movePlayerUp()
 
 void GameBoard::movePlayer(int dr, int dc)
 {
-    if((playerRow + dr >= 0) && (playerRow + dr < boardWidth)
-        && (playerCol + dc >= 0) && (playerCol + dc < boardHeight))
+    if ((playerRow + dr >= 0) && (playerRow + dr < boardHeight)
+        && (playerCol + dc >= 0) && (playerCol + dc < boardWidth))
     {
         cells[playerRow][playerCol]->setHighlighted(false);
         playerRow += dr;
@@ -146,11 +97,99 @@ void GameBoard::movePlayer(int dr, int dc)
     }
 }
 
-void GameBoard::spawnMines()
+// Funkcje służące do inicjalizacji planszy
+void GameBoard::createCells()
 {
-    int minesNumber = 20;
-    QVector<bool> mines(minesNumber, true);
-    QVector<bool> notMines(boardWidth * boardHeight - minesNumber, false);
+    QGridLayout *grid = new QGridLayout(this);
+
+    grid->setSpacing(1);
+    grid->setContentsMargins(0,0,0,0);
+
+    cells.resize(boardHeight);
+
+    for(int row = 0; row < boardHeight; row++)
+    {
+        cells[row].resize(boardWidth);
+
+        for(int col=0; col < boardWidth; col++)
+        {
+            Cell *tile = new Cell(tileSize, this);
+            cells[row][col] = tile;
+
+            grid->addWidget(tile, row, col);
+        }
+    }
+
+    setFixedSize(
+        boardWidth * tileSize + boardWidth -1,
+        boardHeight * tileSize + boardHeight -1
+        );
+}
+
+void GameBoard::initializeBoard()
+{
+    bool correctBoardInitialized = false;
+
+    do
+    {
+        spawnMines(totalNumberOfMines);
+        correctBoardInitialized = assignNumberOfMinesAroundToCells();
+
+    } while(!correctBoardInitialized);
+
+    remainingMines = totalNumberOfMines;
+}
+
+void GameBoard::setupShortcuts()
+{
+    //Obsługa strzałki w prawo
+    QShortcut* rightShortcut = new QShortcut(
+        QKeySequence(Qt::Key_Right), this
+        );
+    setContextAndAutoRepeat(rightShortcut);
+
+    connect(rightShortcut, &QShortcut::activated,
+            this, &GameBoard::movePlayerRight);
+
+    //Obsługa strzałki w lewo
+    QShortcut* leftShortcut = new QShortcut(
+        QKeySequence(Qt::Key_Left), this
+        );
+    setContextAndAutoRepeat(leftShortcut);
+
+    connect(leftShortcut, &QShortcut::activated,
+            this, &GameBoard::movePlayerLeft);
+
+    //Obsługa strzałki w dół
+    QShortcut* downShortcut = new QShortcut(
+        QKeySequence(Qt::Key_Down), this
+        );
+    setContextAndAutoRepeat(downShortcut);
+
+    connect(downShortcut, &QShortcut::activated,
+            this, &GameBoard::movePlayerDown);
+
+    //Obsługa strzałki w górę
+    QShortcut* upShortcut = new QShortcut(
+        QKeySequence(Qt::Key_Up), this
+        );
+    setContextAndAutoRepeat(upShortcut);
+
+    connect(upShortcut, &QShortcut::activated,
+            this, &GameBoard::movePlayerUp);
+}
+
+void GameBoard::setContextAndAutoRepeat(QShortcut* shortcut)
+{
+    shortcut->setContext(Qt::WindowShortcut);
+    shortcut->setAutoRepeat(false);
+}
+
+void GameBoard::spawnMines(int totalNumberOfMines)
+{
+    // Przygotuj dwa wektory: pól z minami i pól bez min. Przygotuj konkatenację tych dwóch
+    QVector<bool> mines(totalNumberOfMines, true);
+    QVector<bool> notMines(boardWidth * boardHeight - totalNumberOfMines, false);
     QVector<bool> allCells = mines + notMines;
 
     // Generator liczb pseudolosowych
