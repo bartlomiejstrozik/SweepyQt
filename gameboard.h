@@ -36,6 +36,8 @@ private slots:
 
 private:
 
+    QVector<Cell*>* getAdjacentCells(int row, int col);
+
     // Podstawowe parametry planszy
     int boardWidth;
     int boardHeight;

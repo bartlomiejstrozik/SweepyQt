@@ -2,9 +2,6 @@
 #define CELL_H
 
 #include <QLabel>
-#include <QPixmap>
-#include <QRegularExpression>
-#include <QString>
 
 class Cell : public QLabel
 {
@@ -37,8 +34,6 @@ private:
 
     // Aktualizacja grafiki pola w zależności od zdarzeń
     void updateApperance();
-
-    QString pixmap = "tile.png";
 };
 
 #endif // CELL_H

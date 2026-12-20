@@ -105,6 +105,40 @@ void GameBoard::uncoverTile()
 void GameBoard::uncoverExactTile(int r, int c)
 {
     cells[r][c]->uncover();
+    if(cells[r][c]->getHasMine() || cells[r][c]->getMinesAround() > 0) return;
+
+    for(int i = -1; i <= 1; i++)
+    {
+        for(int j = -1; j <= 1; j++)
+        {
+            if(i == 0 && j == 0) continue;
+
+            if ((r + i >= 0) && (r + i < boardHeight)
+                && (c + j >= 0) && (c + j < boardWidth))
+            {
+                if(!cells[r + i][c + j]->isUncovered() && !cells[r + i][c + j]->getHasMine())
+                    uncoverExactTile(r+i, c+j);
+            }
+        }
+    }
+}
+
+QVector<Cell*>* GameBoard::getAdjacentCells(int row, int col)
+{
+    QVector<Cell*>* adjacentCells = new QVector<Cell*>();
+
+    for(int i = -1; i<=1; i++)
+    {
+        for(int j = -1; j<=1; j++)
+        {
+            if ((row + i >= 0) && (row + i < boardHeight)
+                && (col + j >= 0) && (col + j < boardWidth))
+            {
+                adjacentCells->append(cells[row + i][col + j]);
+            }
+        }
+    }
+    return adjacentCells;
 }
 
 // Funkcje służące do inicjalizacji planszy

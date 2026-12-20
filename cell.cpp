@@ -4,25 +4,11 @@ Cell::Cell(int tileSize, QWidget *parent)
     : QLabel(parent)
 {
     setFixedSize(tileSize, tileSize);
-
-    setStyleSheet(
-        "background-color: #b5b5b5;"
-        "border-top: 2px solid #dddddd;"
-        "border-left: 2px solid #dddddd;"
-        "border-bottom: 2px solid #777777;"
-        "border-right: 2px solid #777777;"
-    );
-
     setAlignment(Qt::AlignCenter);
+    setScaledContents(true);
 
-    QPixmap pixmap_tmp(":/images/tile.png");
-    pixmap = ":/images/tile.png";
-
-    if (!pixmap_tmp.isNull())
-    {
-        setPixmap(pixmap_tmp);
-        setScaledContents(true);
-    }
+    setStyleSheet("border: none;");
+    updateApperance();
 }
 
 void Cell::setMine(bool value)
@@ -53,6 +39,8 @@ int Cell::getMinesAround() const
 
 void Cell::highlight(bool value)
 {
+    if(highlighted == value) return;
+
     this->highlighted = value;
     updateApperance();
 }
@@ -64,6 +52,8 @@ bool Cell::isHighlighted() const
 
 void Cell::uncover()
 {
+    if(uncovered) return;
+
     this->uncovered = true;
     updateApperance();
 }
@@ -77,21 +67,8 @@ void Cell::updateApperance()
 {
     QString filename = ":/images/tile";
 
-    if (!uncovered)
+    if (uncovered)
     {
-        if (highlighted)
-            filename += "_player_blue";
-        else
-            filename = filename.left(filename.indexOf('p') - 1);
-
-        // Komórka zakryta
-        filename += ".png";
-    }
-    else
-    {
-        // Komórka odkryta
-        setStyleSheet("border: none;");
-
         if (hasMine)
         {
             filename += "_mine";
@@ -99,13 +76,15 @@ void Cell::updateApperance()
         else
         {
             filename += QString("_%1").arg(minesAround);
-
-            if (highlighted)
-                filename += "_player_blue";
         }
-
-        filename += ".png";
     }
+
+    if (highlighted && !(uncovered && hasMine))
+    {
+        filename += "_player_blue";
+    }
+
+    filename += ".png";
 
     QPixmap pixMap(filename);
 
