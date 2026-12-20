@@ -1,12 +1,28 @@
 <RCC>
     <qresource prefix="/">
+        <file>images/tile.png</file>
+	<file>images/tile_player_blue.png</file>
+        <file>images/tile_mine.png</file>
+        <file>images/tile_0.png</file>
+        <file>images/tile_0_player_blue.png</file>
         <file>images/tile_1.png</file>
+        <file>images/tile_1_player_blue.png</file>
         <file>images/tile_2.png</file>
+	<file>images/tile_2_player_blue.png</file>
         <file>images/tile_3.png</file>
+        <file>images/tile_3_player_blue.png</file>
         <file>images/tile_4.png</file>
+        <file>images/tile_4_player_blue.png</file>
         <file>images/tile_5.png</file>
+        <file>images/tile_5_player_blue.png</file>
         <file>images/tile_6.png</file>
+        <file>images/tile_6_player_blue.png</file>
         <file>images/tile_7.png</file>
+        <file>images/tile_7_player_blue.png</file>
         <file>images/tile_8.png</file>
+        <file>images/tile_8_player_blue.png</file>
+        <file>images/tile_flag_bad_player_blue.png</file>
+        <file>images/tile_flag_ok_player_blue.png</file>
+	<file>images/tzile.png</file>
     </qresource>
 </RCC>

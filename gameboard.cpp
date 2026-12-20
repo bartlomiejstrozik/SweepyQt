@@ -27,7 +27,7 @@ GameBoard::GameBoard(int width, int height, QWidget *parent)
     initializeBoard();
 
     // Podświetlenie startowej pozycji gracza
-    cells[playerRow][playerCol]->setHighlighted(true);
+    cells[playerRow][playerCol]->highlight(true);
 
     // Ustawienie obsługi przycisków gracza
     setupShortcuts();
@@ -90,11 +90,21 @@ void GameBoard::movePlayer(int dr, int dc)
     if ((playerRow + dr >= 0) && (playerRow + dr < boardHeight)
         && (playerCol + dc >= 0) && (playerCol + dc < boardWidth))
     {
-        cells[playerRow][playerCol]->setHighlighted(false);
+        cells[playerRow][playerCol]->highlight(false);
         playerRow += dr;
         playerCol += dc;
-        cells[playerRow][playerCol]->setHighlighted(true);
+        cells[playerRow][playerCol]->highlight(true);
     }
+}
+
+void GameBoard::uncoverTile()
+{
+    uncoverExactTile(playerRow, playerCol);
+}
+
+void GameBoard::uncoverExactTile(int r, int c)
+{
+    cells[r][c]->uncover();
 }
 
 // Funkcje służące do inicjalizacji planszy
@@ -177,6 +187,15 @@ void GameBoard::setupShortcuts()
 
     connect(upShortcut, &QShortcut::activated,
             this, &GameBoard::movePlayerUp);
+
+    //Obsługa odkrycia pola
+    QShortcut* uncoverShortcut = new QShortcut(
+        QKeySequence(Qt::Key_O), this
+        );
+    setContextAndAutoRepeat(uncoverShortcut);
+
+    connect(uncoverShortcut, &QShortcut::activated,
+            this, &GameBoard::uncoverTile);
 }
 
 void GameBoard::setContextAndAutoRepeat(QShortcut* shortcut)

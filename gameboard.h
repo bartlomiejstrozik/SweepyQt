@@ -31,6 +31,8 @@ private slots:
     void movePlayerDown();
     void movePlayerUp();
     void movePlayer(int dr, int dc);
+    void uncoverTile();
+    void uncoverExactTile(int r, int c);
 
 private:
 

@@ -14,14 +14,21 @@ Cell::Cell(int tileSize, QWidget *parent)
     );
 
     setAlignment(Qt::AlignCenter);
+
+    QPixmap pixmap_tmp(":/images/tile.png");
+    pixmap = ":/images/tile.png";
+
+    if (!pixmap_tmp.isNull())
+    {
+        setPixmap(pixmap_tmp);
+        setScaledContents(true);
+    }
 }
 
 void Cell::setMine(bool value)
 {
     hasMine = value;
-    setText(hasMine ? "X" : "");
-
-    updateApperance();
+    // updateApperance();
 }
 
 bool Cell::getHasMine() const
@@ -34,16 +41,9 @@ void Cell::setMinesAround(int value)
     if (value >= 0 && value <= 8)
     {
         minesAround = value;
-
-        if (hasMine)
-            setText("X");
-        else if (minesAround > 0)
-            setText(QString::number(minesAround));
-        else
-            setText("");
     }
 
-    updateApperance();
+    // updateApperance();
 }
 
 int Cell::getMinesAround() const
@@ -51,10 +51,9 @@ int Cell::getMinesAround() const
     return minesAround;
 }
 
-void Cell::setHighlighted(bool value)
+void Cell::highlight(bool value)
 {
-    highlighted = value;
-
+    this->highlighted = value;
     updateApperance();
 }
 
@@ -63,48 +62,59 @@ bool Cell::isHighlighted() const
     return highlighted;
 }
 
+void Cell::uncover()
+{
+    this->uncovered = true;
+    updateApperance();
+}
+
+bool Cell::isUncovered() const
+{
+    return uncovered;
+}
+
 void Cell::updateApperance()
 {
-    QString filename;
+    QString filename = ":/images/tile";
 
-    if (hasMine)
+    if (!uncovered)
     {
-        filename = ":/images/tile_mine.png";
-    }
-    else
-    {
-        filename = QString(":/images/tile_%1.png")
-        .arg(minesAround);
-    }
-
-    QPixmap pixmap(filename);
-
-    if (!pixmap.isNull())
-    {
-        setPixmap(pixmap);
-        setScaledContents(true);
-    }
-    else
-    {
-        // Zastępczy tekst, gdy brakuje grafiki
-        if (hasMine)
-            setText("X");
+        if (highlighted)
+            filename += "_player_blue";
         else
-            setText(QString::number(minesAround));
-    }
+            filename = filename.left(filename.indexOf('p') - 1);
 
-    if (highlighted)
-    {
-        setStyleSheet(
-            "background-color: #dedede;"
-            "border: 2px solid #396cdb;"
-            );
+        // Komórka zakryta
+        filename += ".png";
     }
     else
     {
-        setStyleSheet(
-            "background-color: #dedede;"
-            "border: none;"
-            );
+        // Komórka odkryta
+        setStyleSheet("border: none;");
+
+        if (hasMine)
+        {
+            filename += "_mine";
+        }
+        else
+        {
+            filename += QString("_%1").arg(minesAround);
+
+            if (highlighted)
+                filename += "_player_blue";
+        }
+
+        filename += ".png";
+    }
+
+    QPixmap pixMap(filename);
+
+    if (!pixMap.isNull())
+    {
+        setPixmap(pixMap);
+    }
+    else
+    {
+        qDebug() << "Nie można załadować grafiki:" << filename;
     }
 }
