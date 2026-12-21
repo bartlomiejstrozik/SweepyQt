@@ -63,6 +63,7 @@ private:
     // Podfunkcje wywoływanie przy inicjalizacji planszy
     void spawnMines(int totalNumberOfMines);
     bool assignNumberOfMinesAroundToCells();
+    bool areCornersSafe();
 };
 
 #endif // GAMEBOARD_H

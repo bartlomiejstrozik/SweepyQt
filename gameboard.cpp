@@ -271,6 +271,8 @@ bool GameBoard::assignNumberOfMinesAroundToCells()
         }
     }
 
+    if(!areCornersSafe()) return false;
+
     // Przejście przez wszystkie komórki planszy
     for (int row = 0; row < boardHeight; row++)
     {
@@ -307,6 +309,19 @@ bool GameBoard::assignNumberOfMinesAroundToCells()
                     }
                 }
             }
+        }
+    }
+
+    return true;
+}
+
+bool GameBoard::areCornersSafe()
+{
+    for(int i = 0; i < 2; i++)
+    {
+        for(int j = 0; j < 2; j++)
+        {
+            if(cells[i*(boardHeight-1)][j*(boardWidth-1)]->getHasMine()) return false;
         }
     }
 
