@@ -45,6 +45,15 @@ private slots:
 
 private:
 
+    struct Player
+    {
+        int row;
+        int col;
+        QString color;
+    };
+
+    QVector<Player> players;
+
     int score = 0;
 
     static constexpr int correctFlagPoints = 1;
@@ -73,6 +82,7 @@ private:
     // Funkcje związane z przygotowaniem planszy gry
     void createCells();
     void initializeBoard();
+    void initializePlayers();
     void setupShortcuts();
     void setContextAndAutoRepeat(QShortcut* shortcut);
 

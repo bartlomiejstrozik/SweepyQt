@@ -21,7 +21,7 @@ public:
     bool isFlagged() const;
 
     // Podświetlenie pola
-    void highlight(bool value);
+    void highlight(bool value, const QString &color = "blue");
     bool isHighlighted() const;
 
     // Odkrycie pola
@@ -29,6 +29,8 @@ public:
     bool isUncovered() const;
 
 private:
+    QString playerColor = "blue";
+
     bool hasMine = false;
     bool flagged = false;
 

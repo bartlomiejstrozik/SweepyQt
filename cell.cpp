@@ -48,11 +48,13 @@ bool Cell::isFlagged() const
     return flagged;
 }
 
-void Cell::highlight(bool value)
+void Cell::highlight(bool value, const QString &color)
 {
     if(highlighted == value) return;
 
     this->highlighted = value;
+    playerColor = color;
+
     updateApperance();
 }
 
@@ -102,9 +104,25 @@ void Cell::updateApperance()
         }
     }
 
-    if (highlighted && !(uncovered && hasMine))
+    QString playerFilename = filename;
+
+    if (highlighted)
     {
-        filename += "_player_blue";
+        if(!uncovered && !flagged)
+        {
+            playerFilename = ":/images/tile_0";
+        }
+
+        playerFilename += "_player_" + playerColor;
+
+        QPixmap playerPixmap(playerFilename + ".png");
+
+        if (!playerPixmap.isNull())
+        {
+            setStyleSheet("border: none;");
+            setPixmap(playerPixmap);
+            return;
+        }
     }
 
     filename += ".png";

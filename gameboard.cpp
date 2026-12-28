@@ -25,6 +25,7 @@ GameBoard::GameBoard(int width, int height, QWidget *parent)
     // Przygotuj liczbę min według współczynnika, w odpowiedni sposób zapełnij nimi planszę
     // i potwarzaj do skutku aż plansza będzie poprawnie zainicjalizowana
     initializeBoard();
+    initializePlayers();
 
     // Podświetlenie startowej pozycji gracza
     cells[playerRow][playerCol]->highlight(true);
@@ -227,6 +228,23 @@ void GameBoard::initializeBoard()
     } while(!correctBoardInitialized);
 
     remainingMines = totalNumberOfMines;
+}
+
+void GameBoard::initializePlayers()
+{
+    players = {
+        {boardHeight - 1, 0, "blue"},
+        {0, 0, "green"},
+        {0, boardWidth - 1, "red"},
+        {boardHeight - 1, boardWidth - 1, "yellow"}
+    };
+
+    for (const Player &player : players)
+    {
+        cells[player.row][player.col]->highlight(
+            true, player.color
+            );
+    }
 }
 
 void GameBoard::setupShortcuts()
