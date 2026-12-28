@@ -16,6 +16,10 @@ public:
     void setMinesAround(int value);
     int getMinesAround() const;
 
+    // Flagowanie pola z potencjalną miną
+    void flag(bool flag);
+    bool isFlagged() const;
+
     // Podświetlenie pola
     void highlight(bool value);
     bool isHighlighted() const;
@@ -24,10 +28,10 @@ public:
     void uncover();
     bool isUncovered() const;
 
-    // void uncover();
-
 private:
     bool hasMine = false;
+    bool flagged = false;
+
     int minesAround = 0;
     bool highlighted = false;
     bool uncovered = false;

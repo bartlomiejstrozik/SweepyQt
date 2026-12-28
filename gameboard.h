@@ -14,6 +14,8 @@ class GameBoard : public QWidget
 public:
     explicit GameBoard(int width, int height, QWidget* parent = nullptr);
 
+    int getScore() const;
+
     // Gettery dotyczące ogólnych danych o planszy i położeniu gracza
     Cell *getCell(int row, int col) const;
     int getPlayerRow() const;
@@ -22,6 +24,11 @@ public:
     // Gettery pól związanych z liczbą min na planszy
     int getTotalNumberOfMines() const;
     int getRemainingMines() const;
+
+signals:
+    void scoreChanged(int newScore);
+    void remainingMinesChanged(int newMinesAmount);
+    void gameFinished(bool successfully);
 
 private slots:
 
@@ -33,8 +40,17 @@ private slots:
     void movePlayer(int dr, int dc);
     void uncoverTile();
     void uncoverExactTile(int r, int c);
+    void flagTile();
+    void flagExactTile(int r, int c);
 
 private:
+
+    int score = 0;
+
+    static constexpr int correctFlagPoints = 1;
+    static constexpr int incorrectFlagPoints = -2;
+
+    void addPoints(int points);
 
     QVector<Cell*>* getAdjacentCells(int row, int col);
 
@@ -64,6 +80,9 @@ private:
     void spawnMines(int totalNumberOfMines);
     bool assignNumberOfMinesAroundToCells();
     bool areCornersSafe();
+
+    // Funckja służąca do manipulacji statusem gry
+    void decrementRemainingMines();
 };
 
 #endif // GAMEBOARD_H

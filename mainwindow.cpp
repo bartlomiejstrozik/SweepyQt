@@ -6,6 +6,7 @@
 #include <QPushButton>
 #include <QLabel>
 #include <QVBoxLayout>
+#include <QHBoxLayout>
 #include <QFormLayout>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -87,11 +88,105 @@ void MainWindow::startGame()
         boardWidth, boardHeight
         );
 
-    QScrollArea *scrollArea = new QScrollArea(this);
+    // Kontener całego ekranu rozgrywki
+    QWidget *gameWidget = new QWidget(this);
+    QVBoxLayout *layout = new QVBoxLayout(gameWidget);
+
+    // Wyświetlacz punktów
+    QLabel *scoreLabel = new QLabel(
+        QString("Punkty: %1").arg(board->getScore()),
+        gameWidget
+        );
+
+    scoreLabel->setAlignment(Qt::AlignCenter);
+
+    scoreLabel->setStyleSheet(
+        "font-size: 24px;"
+        "font-weight: bold;"
+        );
+
+    // Wyświetlacz punktów
+    QLabel *minesLabel = new QLabel(
+        QString("Pozostałe miny: %1").arg(board->getRemainingMines()),
+        gameWidget
+        );
+
+    minesLabel->setAlignment(Qt::AlignCenter);
+
+    minesLabel->setStyleSheet(
+        "font-size: 24px;"
+        "font-weight: bold;"
+        );
+
+    // Przewijany obszar planszy
+    QScrollArea *scrollArea = new QScrollArea(gameWidget);
+
     scrollArea->setWidget(board);
     scrollArea->setAlignment(Qt::AlignCenter);
 
-    setCentralWidget(scrollArea);
+    QLabel *finishLabel = new QLabel("Gra skończona", gameWidget);
+
+    finishLabel->setAlignment(Qt::AlignCenter);
+
+    finishLabel->setStyleSheet(
+        "font-size: 24px;"
+        "font-weight: bold;"
+        "color: green;"
+        );
+
+    finishLabel->setVisible(false);
+
+    // Rozmieszczenie elementów
+    QHBoxLayout *statisticsLayout = new QHBoxLayout;
+    statisticsLayout->addWidget(scoreLabel);
+    statisticsLayout->addWidget(minesLabel);
+
+    layout->addLayout(statisticsLayout);
+    layout->addWidget(finishLabel);
+    layout->addWidget(scrollArea, 1);
+
+    // Połączenie sygnału zmiany punktacji i liczby pozostałych min z wyświetlaczem
+    connect(board, &GameBoard::scoreChanged,
+            scoreLabel, [scoreLabel](int newScore)
+            {
+                scoreLabel->setText(
+                    QString("Punkty: %1").arg(newScore)
+                    );
+            });
+
+    connect(board, &GameBoard::remainingMinesChanged,
+            minesLabel, [minesLabel](int newMinesAmount)
+            {
+                minesLabel->setText(
+                    QString("Pozostałe miny: %1").arg(newMinesAmount)
+                    );
+            });
+
+    connect(board, &GameBoard::gameFinished,
+            finishLabel, [finishLabel](bool successfully)
+            {
+                if (successfully)
+                {
+                    finishLabel->setText("Gra skończona - wygrana!");
+                    finishLabel->setStyleSheet(
+                        "font-size: 24px;"
+                        "font-weight: bold;"
+                        "color: green;"
+                    );
+                }
+                else
+                {
+                    finishLabel->setText("Gra skończona - przegrana!");
+                    finishLabel->setStyleSheet(
+                        "font-size: 24px;"
+                        "font-weight: bold;"
+                        "color: red;"
+                    );
+                }
+                finishLabel->setVisible(true);
+            });
+
+    setCentralWidget(gameWidget);
 
     setWindowTitle(
         QString("Saper - %1 x %2")
@@ -102,6 +197,6 @@ void MainWindow::startGame()
     setMinimumSize(0, 0);
     setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);
 
-    resize(board->width() + 30,
-           board->height() + 30);
+    resize(board->width() + 40,
+           board->height() + 100);
 }

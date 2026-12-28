@@ -33,6 +33,18 @@ GameBoard::GameBoard(int width, int height, QWidget *parent)
     setupShortcuts();
 }
 
+int GameBoard::getScore() const
+{
+    return score;
+}
+
+void GameBoard::addPoints(int points)
+{
+    score += points;
+
+    emit scoreChanged(score);
+}
+
 Cell *GameBoard::getCell(int row, int col) const
 {
     if(row < 0 || row >= boardHeight ||
@@ -105,7 +117,15 @@ void GameBoard::uncoverTile()
 void GameBoard::uncoverExactTile(int r, int c)
 {
     cells[r][c]->uncover();
-    if(cells[r][c]->getHasMine() || cells[r][c]->getMinesAround() > 0) return;
+    if(cells[r][c]->getHasMine())
+    {
+        emit gameFinished(false);
+        return;
+    }
+    if(cells[r][c]->getMinesAround() > 0)
+    {
+        return;
+    }
 
     for(int i = -1; i <= 1; i++)
     {
@@ -116,10 +136,35 @@ void GameBoard::uncoverExactTile(int r, int c)
             if ((r + i >= 0) && (r + i < boardHeight)
                 && (c + j >= 0) && (c + j < boardWidth))
             {
-                if(!cells[r + i][c + j]->isUncovered() && !cells[r + i][c + j]->getHasMine())
+                if(!cells[r + i][c + j]->isFlagged() && !cells[r + i][c + j]->isUncovered() && !cells[r + i][c + j]->getHasMine())
                     uncoverExactTile(r+i, c+j);
             }
         }
+    }
+}
+
+void GameBoard::flagTile()
+{
+    flagExactTile(playerRow, playerCol);
+}
+
+void GameBoard::flagExactTile(int r, int c)
+{
+    Cell *cell = getCell(r, c);
+
+    if (cell == nullptr || cell->isUncovered() || cell->isFlagged())
+        return;
+
+    cell->flag(true);
+
+    if (cell->getHasMine())
+    {
+        decrementRemainingMines();
+        addPoints(correctFlagPoints);
+    }
+    else
+    {
+        addPoints(incorrectFlagPoints);
     }
 }
 
@@ -230,6 +275,15 @@ void GameBoard::setupShortcuts()
 
     connect(uncoverShortcut, &QShortcut::activated,
             this, &GameBoard::uncoverTile);
+
+    //Obsługa flagowanie pola
+    QShortcut* flagShortcut = new QShortcut(
+        QKeySequence(Qt::Key_F), this
+        );
+    setContextAndAutoRepeat(flagShortcut);
+
+    connect(flagShortcut, &QShortcut::activated,
+            this, &GameBoard::flagTile);
 }
 
 void GameBoard::setContextAndAutoRepeat(QShortcut* shortcut)
@@ -326,4 +380,19 @@ bool GameBoard::areCornersSafe()
     }
 
     return true;
+}
+
+void GameBoard::decrementRemainingMines()
+{
+    if (remainingMines <= 0)
+        return;
+
+    remainingMines--;
+
+    emit remainingMinesChanged(remainingMines);
+
+    if (remainingMines == 0)
+    {
+        emit gameFinished(true);
+    }
 }

@@ -37,6 +37,17 @@ int Cell::getMinesAround() const
     return minesAround;
 }
 
+void Cell::flag(bool flag)
+{
+    this->flagged = flag;
+    updateApperance();
+}
+
+bool Cell::isFlagged() const
+{
+    return flagged;
+}
+
 void Cell::highlight(bool value)
 {
     if(highlighted == value) return;
@@ -76,6 +87,18 @@ void Cell::updateApperance()
         else
         {
             filename += QString("_%1").arg(minesAround);
+        }
+    }
+
+    if(flagged)
+    {
+        if(hasMine)
+        {
+            filename += "_flag_ok";
+        }
+        else
+        {
+            filename += "_flag_bad";
         }
     }
 
