@@ -6,6 +6,7 @@
 #include <QShortcut>
 
 #include "cell.h"
+#include "player.h"
 
 class GameBoard : public QWidget
 {
@@ -37,7 +38,23 @@ private slots:
     void movePlayerLeft();
     void movePlayerDown();
     void movePlayerUp();
-    void movePlayer(int dr, int dc);
+
+    void movePlayerRight2();
+    void movePlayerLeft2();
+    void movePlayerDown2();
+    void movePlayerUp2();
+
+    void movePlayerRightGreen();
+    void movePlayerLeftGreen();
+    void movePlayerDownGreen();
+    void movePlayerUpGreen();
+
+    void movePlayerRightYellow();
+    void movePlayerLeftYellow();
+    void movePlayerDownYellow();
+    void movePlayerUpYellow();
+
+    void movePlayer(int dr, int dc, QString color);
     void uncoverTile();
     void uncoverExactTile(int r, int c);
     void flagTile();
@@ -45,14 +62,8 @@ private slots:
 
 private:
 
-    struct Player
-    {
-        int row;
-        int col;
-        QString color;
-    };
-
     QVector<Player> players;
+    Player* getPlayer(const QString &color);
 
     int score = 0;
 
