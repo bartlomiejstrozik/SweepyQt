@@ -8,14 +8,13 @@
 #include <QKeySequence>
 #include <QDebug>
 
+
 GameBoard::GameBoard(int width, int height, QWidget *parent)
     : QWidget(parent),
     boardWidth(width),
     boardHeight(height),
     totalNumberOfMines(static_cast<int>(
-        width * height * fillingRatio)),
-    playerRow(boardHeight-1),
-    playerCol(0)
+        width * height * fillingRatio))
 {
 
     // Przygotuj obiekty komórek planszy, aby były gotowe na ustawienie na nich ewentualnej miny
@@ -27,9 +26,6 @@ GameBoard::GameBoard(int width, int height, QWidget *parent)
     initializeBoard();
     initializePlayers();
 
-    // Podświetlenie startowej pozycji gracza
-    cells[playerRow][playerCol]->highlight(true);
-
     // Ustawienie obsługi przycisków gracza
     setupShortcuts();
 }
@@ -39,6 +35,7 @@ int GameBoard::getScore() const
     return score;
 }
 
+// Funkcja pobrania gracza o danym kolorze
 Player *GameBoard::getPlayer(const QString &color)
 {
     for (Player &player : players)
@@ -53,7 +50,6 @@ Player *GameBoard::getPlayer(const QString &color)
 void GameBoard::addPoints(int points)
 {
     score += points;
-
     emit scoreChanged(score);
 }
 
@@ -66,16 +62,6 @@ Cell *GameBoard::getCell(int row, int col) const
     }
 
     return cells[row][col];
-}
-
-int GameBoard::getPlayerRow() const
-{
-    return playerRow;
-}
-
-int GameBoard::getPlayerCol() const
-{
-    return playerCol;
 }
 
 int GameBoard::getTotalNumberOfMines() const
@@ -99,49 +85,49 @@ int GameBoard::getPlayerScore(const QString &color) const
     return 0;
 }
 
-// Funkcje służące do przemieszczania gracza po planszy
-void GameBoard::movePlayerRight()
+// Funkcje służące do przemieszczania niebieskiego gracza po planszy
+void GameBoard::movePlayerRightBlue()
 {
     movePlayer(0, 1, "blue");
 }
 
-void GameBoard::movePlayerLeft()
+void GameBoard::movePlayerLeftBlue()
 {
     movePlayer(0, -1, "blue");
 }
 
-void GameBoard::movePlayerDown()
+void GameBoard::movePlayerDownBlue()
 {
     movePlayer(1, 0, "blue");
 }
 
-void GameBoard::movePlayerUp()
+void GameBoard::movePlayerUpBlue()
 {
     movePlayer(-1, 0, "blue");
 }
 
-// Funkcje służące do przemieszczania gracza po planszy
-void GameBoard::movePlayerRight2()
+// Funkcje służące do przemieszczania czerwonego gracza po planszy
+void GameBoard::movePlayerRightRed()
 {
     movePlayer(0, 1, "red");
 }
 
-void GameBoard::movePlayerLeft2()
+void GameBoard::movePlayerLeftRed()
 {
     movePlayer(0, -1, "red");
 }
 
-void GameBoard::movePlayerDown2()
+void GameBoard::movePlayerDownRed()
 {
     movePlayer(1, 0, "red");
 }
 
-void GameBoard::movePlayerUp2()
+void GameBoard::movePlayerUpRed()
 {
     movePlayer(-1, 0, "red");
 }
 
-// Funkcje służące do przemieszczania gracza po planszy
+// Funkcje służące do przemieszczania zielonego gracza po planszy
 void GameBoard::movePlayerRightGreen()
 {
     movePlayer(0, 1, "green");
@@ -162,7 +148,7 @@ void GameBoard::movePlayerUpGreen()
     movePlayer(-1, 0, "green");
 }
 
-// Funkcje służące do przemieszczania gracza po planszy
+// Funkcje służące do przemieszczania żółtego gracza po planszy
 void GameBoard::movePlayerRightYellow()
 {
     movePlayer(0, 1, "yellow");
@@ -183,6 +169,7 @@ void GameBoard::movePlayerUpYellow()
     movePlayer(-1, 0, "yellow");
 }
 
+// Przemieszczenie gracza o danym kolorze
 void GameBoard::movePlayer(int dr, int dc, QString color)
 {
     Player *player = getPlayer(color);
@@ -209,50 +196,95 @@ void GameBoard::movePlayer(int dr, int dc, QString color)
     destination->highlight(true, player->getColor());
 }
 
-void GameBoard::uncoverTile()
+// Funkcje służące do odkrycia pola przez gracza o zadanym kolorze
+void GameBoard::uncoverTileBlue()
 {
-    uncoverExactTile(playerRow, playerCol);
+    uncoverPlayerTile(getPlayer("blue"));
 }
 
+void GameBoard::uncoverTileRed()
+{
+    uncoverPlayerTile(getPlayer("red"));
+}
+
+void GameBoard::uncoverTileGreen()
+{
+    uncoverPlayerTile(getPlayer("green"));
+}
+
+void GameBoard::uncoverTileYellow()
+{
+    uncoverPlayerTile(getPlayer("yellow"));
+}
+
+void GameBoard::uncoverPlayerTile(Player *player)
+{
+    if (player == nullptr)
+        return;
+
+    uncoverExactTile(player->getRow(), player->getCol());
+}
+
+// Odkrywanie konkretnej komórki
 void GameBoard::uncoverExactTile(int r, int c)
 {
-    cells[r][c]->uncover();
-    if(cells[r][c]->getHasMine())
+    Cell *cell = getCell(r, c);
+
+    if (cell == nullptr ||
+        cell->isUncovered() ||
+        cell->isFlagged())
+    {
+        return;
+    }
+
+    cell->uncover();
+
+    if (cell->getHasMine())
     {
         emit gameFinished(false);
         return;
     }
-    if(cells[r][c]->getMinesAround() > 0)
-    {
+
+    if (cell->getMinesAround() > 0)
         return;
-    }
 
-    for(int i = -1; i <= 1; i++)
+    for (int i = -1; i <= 1; i++)
     {
-        for(int j = -1; j <= 1; j++)
+        for (int j = -1; j <= 1; j++)
         {
-            if(i == 0 && j == 0) continue;
+            if (i == 0 && j == 0)
+                continue;
 
-            if ((r + i >= 0) && (r + i < boardHeight)
-                && (c + j >= 0) && (c + j < boardWidth))
+            Cell *adjacentCell = getCell(r + i, c + j);
+
+            if (adjacentCell != nullptr &&
+                !adjacentCell->getHasMine())
             {
-                if(!cells[r + i][c + j]->isFlagged() && !cells[r + i][c + j]->isUncovered() && !cells[r + i][c + j]->getHasMine())
-                    uncoverExactTile(r+i, c+j);
+                uncoverExactTile(r + i, c + j);
             }
         }
     }
 }
 
+// Ustawienie flagi przez gracza o danym kolorze
 void GameBoard::flagTileBlue()
 {
-    Player* player = getPlayer("blue");
-    flagExactTile(player);
+    flagExactTile(getPlayer("blue"));
 }
 
 void GameBoard::flagTileRed()
 {
-    Player* player = getPlayer("red");
-    flagExactTile(player);
+    flagExactTile(getPlayer("red"));
+}
+
+void GameBoard::flagTileGreen()
+{
+    flagExactTile(getPlayer("green"));
+}
+
+void GameBoard::flagTileYellow()
+{
+    flagExactTile(getPlayer("yellow"));
 }
 
 void GameBoard::flagExactTile(Player *player)
@@ -292,21 +324,25 @@ void GameBoard::flagExactTile(Player *player)
     }
 }
 
-QVector<Cell*>* GameBoard::getAdjacentCells(int row, int col)
+// Pobranie sąsiadujących komórek
+QVector<Cell*> GameBoard::getAdjacentCells(int row, int col)
 {
-    QVector<Cell*>* adjacentCells = new QVector<Cell*>();
+    QVector<Cell*> adjacentCells;
 
-    for(int i = -1; i<=1; i++)
+    for (int i = -1; i <= 1; i++)
     {
-        for(int j = -1; j<=1; j++)
+        for (int j = -1; j <= 1; j++)
         {
-            if ((row + i >= 0) && (row + i < boardHeight)
-                && (col + j >= 0) && (col + j < boardWidth))
-            {
-                adjacentCells->append(cells[row + i][col + j]);
-            }
+            if (i == 0 && j == 0)
+                continue;
+
+            Cell *cell = getCell(row + i, col + j);
+
+            if (cell != nullptr)
+                adjacentCells.append(cell);
         }
     }
+
     return adjacentCells;
 }
 
@@ -339,6 +375,7 @@ void GameBoard::createCells()
         );
 }
 
+// Funkcja wykonująca się do skutku - poprawne rozmieszczenie min i rogów
 void GameBoard::initializeBoard()
 {
     bool correctBoardInitialized = false;
@@ -353,6 +390,7 @@ void GameBoard::initializeBoard()
     remainingMines = totalNumberOfMines;
 }
 
+// Funkcja tworząca graczy i ustawiająca ich w narożnikach
 void GameBoard::initializePlayers()
 {
     players = {
@@ -370,6 +408,7 @@ void GameBoard::initializePlayers()
     }
 }
 
+// Skróty klawiszowe, obsługa klawiatury
 void GameBoard::setupShortcuts()
 {
     //Obsługa strzałki w prawo
@@ -379,7 +418,8 @@ void GameBoard::setupShortcuts()
     setContextAndAutoRepeat(rightShortcut);
 
     connect(rightShortcut, &QShortcut::activated,
-            this, &GameBoard::movePlayerRight);
+            this, &GameBoard::movePlayerRightBlue);
+
 
     QShortcut* rightShortcut2 = new QShortcut(
         QKeySequence(Qt::Key_D), this
@@ -387,7 +427,8 @@ void GameBoard::setupShortcuts()
     setContextAndAutoRepeat(rightShortcut2);
 
     connect(rightShortcut2, &QShortcut::activated,
-            this, &GameBoard::movePlayerRight2);
+            this, &GameBoard::movePlayerRightRed);
+
 
     QShortcut* rightShortcutGreen = new QShortcut(
         QKeySequence(Qt::Key_L), this
@@ -397,6 +438,7 @@ void GameBoard::setupShortcuts()
     connect(rightShortcutGreen, &QShortcut::activated,
             this, &GameBoard::movePlayerRightGreen);
 
+
     QShortcut* rightShortcutYellow = new QShortcut(
         QKeySequence(Qt::Key_6), this
         );
@@ -405,6 +447,7 @@ void GameBoard::setupShortcuts()
     connect(rightShortcutYellow, &QShortcut::activated,
             this, &GameBoard::movePlayerRightYellow);
 
+
     //Obsługa strzałki w lewo
     QShortcut* leftShortcut = new QShortcut(
         QKeySequence(Qt::Key_Left), this
@@ -412,7 +455,8 @@ void GameBoard::setupShortcuts()
     setContextAndAutoRepeat(leftShortcut);
 
     connect(leftShortcut, &QShortcut::activated,
-            this, &GameBoard::movePlayerLeft);
+            this, &GameBoard::movePlayerLeftBlue);
+
 
     QShortcut* leftShortcut2 = new QShortcut(
         QKeySequence(Qt::Key_A), this
@@ -420,7 +464,8 @@ void GameBoard::setupShortcuts()
     setContextAndAutoRepeat(leftShortcut2);
 
     connect(leftShortcut2, &QShortcut::activated,
-            this, &GameBoard::movePlayerLeft2);
+            this, &GameBoard::movePlayerLeftRed);
+
 
     QShortcut* leftShortcutGreen = new QShortcut(
         QKeySequence(Qt::Key_J), this
@@ -430,6 +475,7 @@ void GameBoard::setupShortcuts()
     connect(leftShortcutGreen, &QShortcut::activated,
             this, &GameBoard::movePlayerLeftGreen);
 
+
     QShortcut* leftShortcutYellow = new QShortcut(
         QKeySequence(Qt::Key_4), this
         );
@@ -438,6 +484,7 @@ void GameBoard::setupShortcuts()
     connect(leftShortcutYellow, &QShortcut::activated,
             this, &GameBoard::movePlayerLeftYellow);
 
+
     //Obsługa strzałki w dół
     QShortcut* downShortcut = new QShortcut(
         QKeySequence(Qt::Key_Down), this
@@ -445,7 +492,8 @@ void GameBoard::setupShortcuts()
     setContextAndAutoRepeat(downShortcut);
 
     connect(downShortcut, &QShortcut::activated,
-            this, &GameBoard::movePlayerDown);
+            this, &GameBoard::movePlayerDownBlue);
+
 
     QShortcut* downShortcut2 = new QShortcut(
         QKeySequence(Qt::Key_S), this
@@ -453,7 +501,8 @@ void GameBoard::setupShortcuts()
     setContextAndAutoRepeat(downShortcut2);
 
     connect(downShortcut2, &QShortcut::activated,
-            this, &GameBoard::movePlayerDown2);
+            this, &GameBoard::movePlayerDownRed);
+
 
     QShortcut* downShortcutGreen = new QShortcut(
         QKeySequence(Qt::Key_K), this
@@ -463,13 +512,15 @@ void GameBoard::setupShortcuts()
     connect(downShortcutGreen, &QShortcut::activated,
             this, &GameBoard::movePlayerDownGreen);
 
+
     QShortcut* downShortcutYellow = new QShortcut(
-        QKeySequence(Qt::Key_2), this
+        QKeySequence(Qt::Key_5), this
         );
     setContextAndAutoRepeat(downShortcutYellow);
 
     connect(downShortcutYellow, &QShortcut::activated,
             this, &GameBoard::movePlayerDownYellow);
+
 
     //Obsługa strzałki w górę
     QShortcut* upShortcut = new QShortcut(
@@ -478,7 +529,8 @@ void GameBoard::setupShortcuts()
     setContextAndAutoRepeat(upShortcut);
 
     connect(upShortcut, &QShortcut::activated,
-            this, &GameBoard::movePlayerUp);
+            this, &GameBoard::movePlayerUpBlue);
+
 
     QShortcut* upShortcut2 = new QShortcut(
         QKeySequence(Qt::Key_W), this
@@ -486,7 +538,8 @@ void GameBoard::setupShortcuts()
     setContextAndAutoRepeat(upShortcut2);
 
     connect(upShortcut2, &QShortcut::activated,
-            this, &GameBoard::movePlayerUp2);
+            this, &GameBoard::movePlayerUpRed);
+
 
     QShortcut* upShortcutGreen = new QShortcut(
         QKeySequence(Qt::Key_I), this
@@ -496,6 +549,7 @@ void GameBoard::setupShortcuts()
     connect(upShortcutGreen, &QShortcut::activated,
             this, &GameBoard::movePlayerUpGreen);
 
+
     QShortcut* upShortcutYellow = new QShortcut(
         QKeySequence(Qt::Key_8), this
         );
@@ -504,6 +558,8 @@ void GameBoard::setupShortcuts()
     connect(upShortcutYellow, &QShortcut::activated,
             this, &GameBoard::movePlayerUpYellow);
 
+
+
     //Obsługa odkrycia pola
     QShortcut* uncoverShortcut = new QShortcut(
         QKeySequence(Qt::Key_O), this
@@ -511,7 +567,8 @@ void GameBoard::setupShortcuts()
     setContextAndAutoRepeat(uncoverShortcut);
 
     connect(uncoverShortcut, &QShortcut::activated,
-            this, &GameBoard::uncoverTile);
+            this, &GameBoard::uncoverTileBlue);
+
 
     QShortcut* uncoverShortcut2 = new QShortcut(
         QKeySequence(Qt::Key_Q), this
@@ -519,7 +576,27 @@ void GameBoard::setupShortcuts()
     setContextAndAutoRepeat(uncoverShortcut2);
 
     connect(uncoverShortcut2, &QShortcut::activated,
-            this, &GameBoard::uncoverTile);
+            this, &GameBoard::uncoverTileRed);
+
+
+    QShortcut* uncoverShortcutGreen = new QShortcut(
+        QKeySequence(Qt::Key_G), this
+        );
+    setContextAndAutoRepeat(uncoverShortcutGreen);
+
+    connect(uncoverShortcutGreen, &QShortcut::activated,
+            this, &GameBoard::uncoverTileGreen);
+
+
+    QShortcut* uncoverShortcutYellow = new QShortcut(
+        QKeySequence(Qt::Key_1), this
+        );
+    setContextAndAutoRepeat(uncoverShortcutYellow);
+
+    connect(uncoverShortcutYellow, &QShortcut::activated,
+            this, &GameBoard::uncoverTileYellow);
+
+
 
     //Obsługa flagowanie pola
     QShortcut* flagShortcut = new QShortcut(
@@ -530,6 +607,7 @@ void GameBoard::setupShortcuts()
     connect(flagShortcut, &QShortcut::activated,
             this, &GameBoard::flagTileBlue);
 
+
     QShortcut* flagShortcut2 = new QShortcut(
         QKeySequence(Qt::Key_E), this
         );
@@ -537,6 +615,24 @@ void GameBoard::setupShortcuts()
 
     connect(flagShortcut2, &QShortcut::activated,
             this, &GameBoard::flagTileRed);
+
+
+    QShortcut* flagShortcutGreen = new QShortcut(
+        QKeySequence(Qt::Key_H), this
+        );
+    setContextAndAutoRepeat(flagShortcutGreen);
+
+    connect(flagShortcutGreen, &QShortcut::activated,
+            this, &GameBoard::flagTileGreen);
+
+
+    QShortcut* flagShortcutYellow = new QShortcut(
+        QKeySequence(Qt::Key_2), this
+        );
+    setContextAndAutoRepeat(flagShortcutYellow);
+
+    connect(flagShortcutYellow, &QShortcut::activated,
+            this, &GameBoard::flagTileYellow);
 }
 
 void GameBoard::setContextAndAutoRepeat(QShortcut* shortcut)
@@ -622,6 +718,7 @@ bool GameBoard::assignNumberOfMinesAroundToCells()
     return true;
 }
 
+// Funkcja sprawdzająca wolne narożniki
 bool GameBoard::areCornersSafe()
 {
     for(int i = 0; i < 2; i++)
@@ -635,6 +732,7 @@ bool GameBoard::areCornersSafe()
     return true;
 }
 
+// Zmniejszenie liczby min pozostałych na planszy
 void GameBoard::decrementRemainingMines()
 {
     if (remainingMines <= 0)

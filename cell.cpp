@@ -1,5 +1,6 @@
 #include "cell.h"
 
+
 Cell::Cell(int tileSize, QWidget *parent)
     : QLabel(parent)
 {
@@ -110,7 +111,7 @@ void Cell::updateApperance()
     {
         if(!uncovered && !flagged)
         {
-            playerFilename = ":/images/tile_0";
+            playerFilename = ":/images/tile";
         }
 
         playerFilename += "_player_" + playerColor;

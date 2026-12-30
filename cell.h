@@ -3,9 +3,11 @@
 
 #include <QLabel>
 
+
 class Cell : public QLabel
 {
 public:
+    // Konstruktor pola planszy
     explicit Cell(int tileSize, QWidget *parent = nullptr);
 
     // Obecność miny
@@ -20,7 +22,7 @@ public:
     void flag(bool flag);
     bool isFlagged() const;
 
-    // Podświetlenie pola
+    // Podświetlenie pola - zaznaczenie na nim obecności konkretnego gracza
     void highlight(bool value, const QString &color = "blue");
     bool isHighlighted() const;
 
@@ -29,11 +31,12 @@ public:
     bool isUncovered() const;
 
 private:
+    // Kolor gracza okupującego pole
     QString playerColor = "blue";
 
+    // Dane dotyczące komórki planszy
     bool hasMine = false;
     bool flagged = false;
-
     int minesAround = 0;
     bool highlighted = false;
     bool uncovered = false;

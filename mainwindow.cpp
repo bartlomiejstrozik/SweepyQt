@@ -93,17 +93,17 @@ void MainWindow::startGame()
     QVBoxLayout *layout = new QVBoxLayout(gameWidget);
 
     // Wyświetlacz punktów
-    QLabel *scoreLabel = new QLabel(
-        QString("Punkty: %1").arg(board->getScore()),
-        gameWidget
-        );
+    // QLabel *scoreLabel = new QLabel(
+    //     QString("Punkty: %1").arg(board->getScore()),
+    //     gameWidget
+    //     );
 
-    scoreLabel->setAlignment(Qt::AlignCenter);
+    // scoreLabel->setAlignment(Qt::AlignCenter);
 
-    scoreLabel->setStyleSheet(
-        "font-size: 24px;"
-        "font-weight: bold;"
-        );
+    // scoreLabel->setStyleSheet(
+    //     "font-size: 24px;"
+    //     "font-weight: bold;"
+    //     );
 
     // Wyświetlacz punktów
     QLabel *minesLabel = new QLabel(
@@ -143,10 +143,40 @@ void MainWindow::startGame()
         "color: #db1919;"
         );
 
-    QHBoxLayout *scoreLayout = new QHBoxLayout;
+    QHBoxLayout *scoreLayout1 = new QHBoxLayout;
 
-    scoreLayout->addWidget(blueScoreLabel);
-    scoreLayout->addWidget(redScoreLabel);
+    scoreLayout1->addWidget(blueScoreLabel);
+    scoreLayout1->addWidget(redScoreLabel);
+
+    QLabel *greenScoreLabel = new QLabel(
+        QString::number(board->getPlayerScore("green")),
+        gameWidget
+        );
+
+    QLabel *yellowScoreLabel = new QLabel(
+        QString::number(board->getPlayerScore("yellow")),
+        gameWidget
+        );
+
+    greenScoreLabel->setAlignment(Qt::AlignCenter);
+    yellowScoreLabel->setAlignment(Qt::AlignCenter);
+
+    greenScoreLabel->setStyleSheet(
+        "font-size: 32px;"
+        "font-weight: bold;"
+        "color: #9aa2db;"
+        );
+
+    yellowScoreLabel->setStyleSheet(
+        "font-size: 32px;"
+        "font-weight: bold;"
+        "color: #1baa81;"
+        );
+
+    QHBoxLayout *scoreLayout2 = new QHBoxLayout;
+
+    scoreLayout2->addWidget(greenScoreLabel);
+    scoreLayout2->addWidget(yellowScoreLabel);
 
     // Przewijany obszar planszy
     QScrollArea *scrollArea = new QScrollArea(gameWidget);
@@ -167,22 +197,23 @@ void MainWindow::startGame()
     finishLabel->setVisible(false);
 
     // Rozmieszczenie elementów
-    QHBoxLayout *statisticsLayout = new QHBoxLayout;
-    statisticsLayout->addWidget(scoreLabel);
-    statisticsLayout->addWidget(minesLabel);
+    // QHBoxLayout *statisticsLayout = new QHBoxLayout;
+    // statisticsLayout->addWidget(scoreLabel);
+    // statisticsLayout->addWidget(minesLabel);
 
     // layout->addLayout(statisticsLayout);
     // layout->addWidget(finishLabel);
     // layout->addWidget(scrollArea, 1);
 
-    layout->addLayout(scoreLayout);
+    layout->addLayout(scoreLayout1);
+    layout->addLayout(scoreLayout2);
     layout->addWidget(minesLabel);
     layout->addWidget(finishLabel);
     layout->addWidget(scrollArea, 1);
 
     // Połączenie sygnału zmiany punktacji i liczby pozostałych min z wyświetlaczem
     connect(board, &GameBoard::playerScoreChanged,
-            gameWidget, [blueScoreLabel, redScoreLabel]
+            gameWidget, [blueScoreLabel, redScoreLabel, greenScoreLabel, yellowScoreLabel]
             (const QString &color, int newScore)
             {
                 if (color == "blue")
@@ -193,15 +224,23 @@ void MainWindow::startGame()
                 {
                     redScoreLabel->setText(QString::number(newScore));
                 }
+                else if (color == "green")
+                {
+                    greenScoreLabel->setText(QString::number(newScore));
+                }
+                else if (color == "yellow")
+                {
+                    yellowScoreLabel->setText(QString::number(newScore));
+                }
             });
 
-    connect(board, &GameBoard::scoreChanged,
-            scoreLabel, [scoreLabel](int newScore)
-            {
-                scoreLabel->setText(
-                    QString("Punkty: %1").arg(newScore)
-                    );
-            });
+    // connect(board, &GameBoard::scoreChanged,
+    //         scoreLabel, [scoreLabel](int newScore)
+    //         {
+    //             scoreLabel->setText(
+    //                 QString("Punkty: %1").arg(newScore)
+    //                 );
+    //         });
 
     connect(board, &GameBoard::remainingMinesChanged,
             minesLabel, [minesLabel](int newMinesAmount)
@@ -247,5 +286,5 @@ void MainWindow::startGame()
     setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);
 
     resize(board->width() + 40,
-           board->height() + 100);
+           board->height() + 160);
 }
