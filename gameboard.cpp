@@ -88,6 +88,17 @@ int GameBoard::getRemainingMines() const
     return remainingMines;
 }
 
+int GameBoard::getPlayerScore(const QString &color) const
+{
+    for (const Player &player : players)
+    {
+        if (player.getColor() == color)
+            return player.getScore();
+    }
+
+    return 0;
+}
+
 // Funkcje służące do przemieszczania gracza po planszy
 void GameBoard::movePlayerRight()
 {
@@ -232,14 +243,24 @@ void GameBoard::uncoverExactTile(int r, int c)
     }
 }
 
-void GameBoard::flagTile()
+void GameBoard::flagTileBlue()
 {
-    flagExactTile(playerRow, playerCol);
+    Player* player = getPlayer("blue");
+    flagExactTile(player);
 }
 
-void GameBoard::flagExactTile(int r, int c)
+void GameBoard::flagTileRed()
 {
-    Cell *cell = getCell(r, c);
+    Player* player = getPlayer("red");
+    flagExactTile(player);
+}
+
+void GameBoard::flagExactTile(Player *player)
+{
+    if (player == nullptr)
+        return;
+
+    Cell *cell = getCell(player->getRow(), player->getCol());
 
     if (cell == nullptr || cell->isUncovered() || cell->isFlagged())
         return;
@@ -248,11 +269,25 @@ void GameBoard::flagExactTile(int r, int c)
 
     if (cell->getHasMine())
     {
-        decrementRemainingMines();
+        player->addPoints(1);
+
+        emit playerScoreChanged(
+            player->getColor(),
+            player->getScore()
+            );
+
         addPoints(correctFlagPoints);
+        decrementRemainingMines();
     }
     else
     {
+        player->addPoints(-2);
+
+        emit playerScoreChanged(
+            player->getColor(),
+            player->getScore()
+            );
+
         addPoints(incorrectFlagPoints);
     }
 }
@@ -493,7 +528,7 @@ void GameBoard::setupShortcuts()
     setContextAndAutoRepeat(flagShortcut);
 
     connect(flagShortcut, &QShortcut::activated,
-            this, &GameBoard::flagTile);
+            this, &GameBoard::flagTileBlue);
 
     QShortcut* flagShortcut2 = new QShortcut(
         QKeySequence(Qt::Key_E), this
@@ -501,7 +536,7 @@ void GameBoard::setupShortcuts()
     setContextAndAutoRepeat(flagShortcut2);
 
     connect(flagShortcut2, &QShortcut::activated,
-            this, &GameBoard::flagTile);
+            this, &GameBoard::flagTileRed);
 }
 
 void GameBoard::setContextAndAutoRepeat(QShortcut* shortcut)

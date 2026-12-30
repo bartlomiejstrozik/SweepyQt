@@ -26,10 +26,13 @@ public:
     int getTotalNumberOfMines() const;
     int getRemainingMines() const;
 
+    int getPlayerScore(const QString &color) const;
+
 signals:
     void scoreChanged(int newScore);
     void remainingMinesChanged(int newMinesAmount);
     void gameFinished(bool successfully);
+    void playerScoreChanged(const QString &color, int newScore);
 
 private slots:
 
@@ -57,8 +60,10 @@ private slots:
     void movePlayer(int dr, int dc, QString color);
     void uncoverTile();
     void uncoverExactTile(int r, int c);
-    void flagTile();
-    void flagExactTile(int r, int c);
+
+    void flagTileBlue();
+    void flagTileRed();
+    void flagExactTile(Player* player);
 
 private:
 

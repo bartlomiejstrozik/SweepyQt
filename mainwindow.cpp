@@ -118,6 +118,36 @@ void MainWindow::startGame()
         "font-weight: bold;"
         );
 
+    QLabel *blueScoreLabel = new QLabel(
+        QString::number(board->getPlayerScore("blue")),
+        gameWidget
+        );
+
+    QLabel *redScoreLabel = new QLabel(
+        QString::number(board->getPlayerScore("red")),
+        gameWidget
+        );
+
+    blueScoreLabel->setAlignment(Qt::AlignCenter);
+    redScoreLabel->setAlignment(Qt::AlignCenter);
+
+    blueScoreLabel->setStyleSheet(
+        "font-size: 32px;"
+        "font-weight: bold;"
+        "color: #396cdb;"
+        );
+
+    redScoreLabel->setStyleSheet(
+        "font-size: 32px;"
+        "font-weight: bold;"
+        "color: #db1919;"
+        );
+
+    QHBoxLayout *scoreLayout = new QHBoxLayout;
+
+    scoreLayout->addWidget(blueScoreLabel);
+    scoreLayout->addWidget(redScoreLabel);
+
     // Przewijany obszar planszy
     QScrollArea *scrollArea = new QScrollArea(gameWidget);
 
@@ -141,11 +171,30 @@ void MainWindow::startGame()
     statisticsLayout->addWidget(scoreLabel);
     statisticsLayout->addWidget(minesLabel);
 
-    layout->addLayout(statisticsLayout);
+    // layout->addLayout(statisticsLayout);
+    // layout->addWidget(finishLabel);
+    // layout->addWidget(scrollArea, 1);
+
+    layout->addLayout(scoreLayout);
+    layout->addWidget(minesLabel);
     layout->addWidget(finishLabel);
     layout->addWidget(scrollArea, 1);
 
     // Połączenie sygnału zmiany punktacji i liczby pozostałych min z wyświetlaczem
+    connect(board, &GameBoard::playerScoreChanged,
+            gameWidget, [blueScoreLabel, redScoreLabel]
+            (const QString &color, int newScore)
+            {
+                if (color == "blue")
+                {
+                    blueScoreLabel->setText(QString::number(newScore));
+                }
+                else if (color == "red")
+                {
+                    redScoreLabel->setText(QString::number(newScore));
+                }
+            });
+
     connect(board, &GameBoard::scoreChanged,
             scoreLabel, [scoreLabel](int newScore)
             {
