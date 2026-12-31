@@ -37,7 +37,8 @@ signals:
     void scoreChanged(int newScore);
     void playerScoreChanged(const QString &color, int newScore);
     void remainingMinesChanged(int newMinesAmount);
-    void gameFinished(bool successfully);
+    void gameFinished(bool boardClear, QString color, QList<QString> colors, QStringList ranking);
+    void playerEliminated(const QString &color);
 
 private slots:
     // Sloty, które wykonają się w reakcji na zdarzenia klawiszy poruszania się
@@ -70,7 +71,12 @@ private slots:
     void uncoverTileYellow();
 
     void uncoverPlayerTile(Player* player);
-    void uncoverExactTile(int r, int c);
+    bool uncoverExactTile(int r, int c);
+
+    QString findWinner();
+    QList<QString> setRanks();
+    QStringList getRanking() const;
+    bool areAllPlayersDead() const;
 
     // Sloty, które wykonują się w reakcji na oznaczanie pól planszy flagą
     void flagTileBlue();
@@ -121,7 +127,7 @@ private:
     bool areCornersSafe();
 
     // Funckja służąca do manipulacji statusem gry
-    void decrementRemainingMines();
+    void decrementRemainingMines(Player *player);
 };
 
 #endif // GAMEBOARD_H

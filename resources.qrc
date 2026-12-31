@@ -5,6 +5,14 @@
 		<file>images/tile_player_green.png</file>
 		<file>images/tile_player_red.png</file>
 		<file>images/tile_player_yellow.png</file>
+		<file>images/tile_player_blue_dead.png</file>
+		<file>images/tile_player_green_dead.png</file>
+		<file>images/tile_player_red_dead.png</file>
+		<file>images/tile_player_yellow_dead.png</file>
+		<file>images/tile_player_blue_dead2.png</file>
+		<file>images/tile_player_green_dead2.png</file>
+		<file>images/tile_player_red_dead2.png</file>
+		<file>images/tile_player_yellow_dead2.png</file>
         <file>images/tile_mine.png</file>
         <file>images/tile_0.png</file>
         <file>images/tile_0_player_blue.png</file>
@@ -53,8 +61,14 @@
 		<file>images/tile_8_player_yellow.png</file>
 		<file>images/tile_flag_bad.png</file>
         <file>images/tile_flag_bad_player_blue.png</file>
+		<file>images/tile_flag_bad_player_green.png</file>
+		<file>images/tile_flag_bad_player_red.png</file>
+		<file>images/tile_flag_bad_player_yellow.png</file>
 		<file>images/tile_flag_ok.png</file>
         <file>images/tile_flag_ok_player_blue.png</file>
+		<file>images/tile_flag_ok_player_green.png</file>
+		<file>images/tile_flag_ok_player_red.png</file>
+		<file>images/tile_flag_ok_player_yellow.png</file>
 	<file>images/tzile.png</file>
     </qresource>
 </RCC>

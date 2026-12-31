@@ -93,19 +93,6 @@ void MainWindow::startGame()
     QVBoxLayout *layout = new QVBoxLayout(gameWidget);
 
     // Wyświetlacz punktów
-    // QLabel *scoreLabel = new QLabel(
-    //     QString("Punkty: %1").arg(board->getScore()),
-    //     gameWidget
-    //     );
-
-    // scoreLabel->setAlignment(Qt::AlignCenter);
-
-    // scoreLabel->setStyleSheet(
-    //     "font-size: 24px;"
-    //     "font-weight: bold;"
-    //     );
-
-    // Wyświetlacz punktów
     QLabel *minesLabel = new QLabel(
         QString("Pozostałe miny: %1").arg(board->getRemainingMines()),
         gameWidget
@@ -129,7 +116,9 @@ void MainWindow::startGame()
         );
 
     blueScoreLabel->setAlignment(Qt::AlignCenter);
+    blueScoreLabel->setFixedWidth(50);
     redScoreLabel->setAlignment(Qt::AlignCenter);
+    redScoreLabel->setFixedWidth(50);
 
     blueScoreLabel->setStyleSheet(
         "font-size: 32px;"
@@ -143,10 +132,39 @@ void MainWindow::startGame()
         "color: #db1919;"
         );
 
-    QHBoxLayout *scoreLayout1 = new QHBoxLayout;
+    QLabel *iconLabelBlue = new QLabel(gameWidget);
+    iconLabelBlue->setFixedSize(32, 32);
+    iconLabelBlue->setScaledContents(true);
 
+    QString filenameBlue = QString(
+                           ":/images/tile_player_blue.png"
+                           );
+
+    iconLabelBlue->setPixmap(QPixmap(filenameBlue));
+
+    QLabel *iconLabelRed = new QLabel(gameWidget);
+    iconLabelRed->setFixedSize(32, 32);
+    iconLabelRed->setScaledContents(true);
+
+    QString filenameRed = QString(
+        ":/images/tile_player_red.png"
+        );
+
+    iconLabelRed->setPixmap(QPixmap(filenameRed));
+
+    //playerIcons.insert(color, iconLabel);
+
+    QHBoxLayout *scoreLayout1 = new QHBoxLayout;
+    scoreLayout1->setSpacing(8);
+    scoreLayout1->addStretch();
     scoreLayout1->addWidget(blueScoreLabel);
+    scoreLayout1->addStretch();
+    scoreLayout1->addWidget(iconLabelBlue);
+    scoreLayout1->addStretch();
+    scoreLayout1->addWidget(iconLabelRed);
+    scoreLayout1->addStretch();
     scoreLayout1->addWidget(redScoreLabel);
+    scoreLayout1->addStretch();
 
     QLabel *greenScoreLabel = new QLabel(
         QString::number(board->getPlayerScore("green")),
@@ -159,24 +177,53 @@ void MainWindow::startGame()
         );
 
     greenScoreLabel->setAlignment(Qt::AlignCenter);
+    greenScoreLabel->setFixedWidth(50);
     yellowScoreLabel->setAlignment(Qt::AlignCenter);
+    yellowScoreLabel->setFixedWidth(50);
 
     greenScoreLabel->setStyleSheet(
         "font-size: 32px;"
         "font-weight: bold;"
-        "color: #9aa2db;"
+        "color: #35db23;"
         );
 
     yellowScoreLabel->setStyleSheet(
         "font-size: 32px;"
         "font-weight: bold;"
-        "color: #1baa81;"
+        "color: #ffba00;"
         );
 
-    QHBoxLayout *scoreLayout2 = new QHBoxLayout;
+    QLabel *iconLabelGreen = new QLabel(gameWidget);
+    iconLabelGreen->setFixedSize(32, 32);
+    iconLabelGreen->setScaledContents(true);
 
+    QString filenameGreen = QString(
+        ":/images/tile_player_green.png"
+        );
+
+    iconLabelGreen->setPixmap(QPixmap(filenameGreen));
+
+    QLabel *iconLabelYellow = new QLabel(gameWidget);
+    iconLabelYellow->setFixedSize(32, 32);
+    iconLabelYellow->setScaledContents(true);
+
+    QString filenameYellow = QString(
+        ":/images/tile_player_yellow.png"
+        );
+
+    iconLabelYellow->setPixmap(QPixmap(filenameYellow));
+
+    QHBoxLayout *scoreLayout2 = new QHBoxLayout;
+    scoreLayout2->setSpacing(8);
+    scoreLayout2->addStretch();
     scoreLayout2->addWidget(greenScoreLabel);
+    scoreLayout2->addStretch();
+    scoreLayout2->addWidget(iconLabelGreen);
+    scoreLayout2->addStretch();
+    scoreLayout2->addWidget(iconLabelYellow);
+    scoreLayout2->addStretch();
     scoreLayout2->addWidget(yellowScoreLabel);
+    scoreLayout2->addStretch();
 
     // Przewijany obszar planszy
     QScrollArea *scrollArea = new QScrollArea(gameWidget);
@@ -196,19 +243,51 @@ void MainWindow::startGame()
 
     finishLabel->setVisible(false);
 
-    // Rozmieszczenie elementów
-    // QHBoxLayout *statisticsLayout = new QHBoxLayout;
-    // statisticsLayout->addWidget(scoreLabel);
-    // statisticsLayout->addWidget(minesLabel);
+    QLabel *placesLabel = new QLabel[4];
+    placesLabel[0].setAlignment(Qt::AlignLeft);
+    placesLabel[0].setStyleSheet(
+        "font-size: 24px;"
+        "font-weight: bold;"
+        "color: gold;"
+        );
+    placesLabel[0].setVisible(false);
+    placesLabel[1].setAlignment(Qt::AlignLeft);
+    placesLabel[1].setStyleSheet(
+        "font-size: 24px;"
+        "font-weight: bold;"
+        "color: silver;"
+        );
+    placesLabel[1].setVisible(false);
+    placesLabel[2].setAlignment(Qt::AlignLeft);
+    placesLabel[2].setStyleSheet(
+        "font-size: 24px;"
+        "font-weight: bold;"
+        "color: brown;"
+        );
+    placesLabel[2].setVisible(false);
+    placesLabel[3].setAlignment(Qt::AlignLeft);
+    placesLabel[3].setStyleSheet(
+        "font-size: 24px;"
+        "font-weight: bold;"
+        "color: black;"
+        );
+    placesLabel[3].setVisible(false);
 
-    // layout->addLayout(statisticsLayout);
-    // layout->addWidget(finishLabel);
-    // layout->addWidget(scrollArea, 1);
+    QLabel *finishIcon = new QLabel(gameWidget);
+
+    finishIcon->setAlignment(Qt::AlignCenter);
+    finishIcon->setStyleSheet("font-size: 48px;");
+    finishIcon->setVisible(false);
 
     layout->addLayout(scoreLayout1);
     layout->addLayout(scoreLayout2);
     layout->addWidget(minesLabel);
     layout->addWidget(finishLabel);
+    layout->addWidget(finishIcon);
+    layout->addWidget(&placesLabel[0]);
+    layout->addWidget(&placesLabel[1]);
+    layout->addWidget(&placesLabel[2]);
+    layout->addWidget(&placesLabel[3]);
     layout->addWidget(scrollArea, 1);
 
     // Połączenie sygnału zmiany punktacji i liczby pozostałych min z wyświetlaczem
@@ -234,13 +313,47 @@ void MainWindow::startGame()
                 }
             });
 
-    // connect(board, &GameBoard::scoreChanged,
-    //         scoreLabel, [scoreLabel](int newScore)
-    //         {
-    //             scoreLabel->setText(
-    //                 QString("Punkty: %1").arg(newScore)
-    //                 );
-    //         });
+    connect(board, &GameBoard::playerEliminated,
+            gameWidget, [iconLabelBlue, iconLabelRed, iconLabelGreen, iconLabelYellow](const QString &color)
+            {
+                QLabel *iconLabel = nullptr;
+
+                if(color == "blue")
+                {
+                    iconLabel = iconLabelBlue;
+                }
+                else if(color == "red")
+                {
+                    iconLabel = iconLabelRed;
+                }
+                else if(color == "green")
+                {
+                    iconLabel = iconLabelGreen;
+                }
+                else if(color == "yellow")
+                {
+                    iconLabel = iconLabelYellow;
+                }
+
+                if (iconLabel == nullptr)
+                    return;
+
+                QString filename = QString(
+                                       ":/images/tile_player_%1_dead2.png"
+                                       ).arg(color);
+
+                QPixmap pixmap(filename);
+
+                if (!pixmap.isNull())
+                {
+                    iconLabel->setPixmap(pixmap);
+                }
+                else
+                {
+                    qDebug() << "Nie można załadować grafiki:"
+                             << filename;
+                }
+            });
 
     connect(board, &GameBoard::remainingMinesChanged,
             minesLabel, [minesLabel](int newMinesAmount)
@@ -251,11 +364,12 @@ void MainWindow::startGame()
             });
 
     connect(board, &GameBoard::gameFinished,
-            finishLabel, [finishLabel](bool successfully)
+            finishLabel, [finishLabel, finishIcon, scrollArea, board, placesLabel](bool boardClear, QString color, QList<QString> colors, QStringList ranking)
             {
-                if (successfully)
+                if (boardClear)
                 {
-                    finishLabel->setText("Gra skończona - wygrana!");
+                    finishIcon->setText(QStringLiteral("🏆"));
+                    finishLabel->setText("Wszystkie miny znalezione!");
                     finishLabel->setStyleSheet(
                         "font-size: 24px;"
                         "font-weight: bold;"
@@ -264,14 +378,44 @@ void MainWindow::startGame()
                 }
                 else
                 {
-                    finishLabel->setText("Gra skończona - przegrana!");
+                    finishIcon->setText(QStringLiteral("💀"));
+                    finishLabel->setText("Wszyscy gracze wyeliminowani!");
                     finishLabel->setStyleSheet(
                         "font-size: 24px;"
                         "font-weight: bold;"
                         "color: red;"
                     );
                 }
+                finishIcon->setVisible(true);
                 finishLabel->setVisible(true);
+                board->setVisible(false);
+                scrollArea->setVisible(false);
+
+                for(int i=0; i<4; i++)
+                {
+                    if (QString(ranking.at(i)) == "blue")
+                    {
+                        QString placeTextBlue = QString("%1. miejsce: Niebieski").arg(i+1);
+                        placesLabel[i].setText(placeTextBlue);
+                    }
+                    else if (QString(ranking.at(i)) == "red")
+                    {
+                        QString placeTextBlue = QString("%1. miejsce: Czerowny").arg(i+1);
+                        placesLabel[i].setText(placeTextBlue);
+                    }
+                    else if (QString(ranking.at(i)) == "green")
+                    {
+                        QString placeTextBlue = QString("%1. miejsce: Zielony").arg(i+1);
+                        placesLabel[i].setText(placeTextBlue);
+                    }
+                    else if (QString(ranking.at(i)) == "yellow")
+                    {
+                        QString placeTextBlue = QString("%1. miejsce: Żółty").arg(i+1);
+                        placesLabel[i].setText(placeTextBlue);
+                    }
+                    placesLabel[i].setVisible(true);
+                }
+
             });
 
     setCentralWidget(gameWidget);
@@ -286,5 +430,5 @@ void MainWindow::startGame()
     setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);
 
     resize(board->width() + 40,
-           board->height() + 160);
+           board->height() + 200);
 }

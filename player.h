@@ -6,7 +6,7 @@
 class Player
 {
 public:
-    Player(int row, int col, const QString &color);
+    Player(int row, int col, const QString &color, int lastMine);
 
     // Pozycja gracza
     int getRow() const;
@@ -20,12 +20,21 @@ public:
     int getScore() const;
     void addPoints(int points);
 
+    // Odkrycie miny
+    void exploded();
+    bool getIsAlive() const;
+
+    void setLastMine(int minesToEnd);
+    int getLastMine() const;
+
 private:
     int row;
     int col;
     QString color;
     int score = 0;
-    bool isDead = false;
+    bool isAlive = true;
+
+    int lastMine = 5000;
 
 };
 
