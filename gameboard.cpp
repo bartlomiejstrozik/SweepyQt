@@ -217,29 +217,19 @@ void GameBoard::uncoverTileYellow()
     uncoverPlayerTile(getPlayer("yellow"));
 }
 
-QString GameBoard::findWinner()
-{
-    Player potentialWinner = players[0];
-    for(Player player : players)
-    {
-        if(player.getScore() > potentialWinner.getScore())
-        {
-            potentialWinner = player;
-        }
-    }
-    QString winnerColor = potentialWinner.getColor();
-    return winnerColor;
-}
-
-QList<QString> GameBoard::setRanks()
-{
-    QMap<QString, int> ranks;
-    for(Player player : players)
-    {
-        ranks.insert(player.getColor(), player.getScore());
-    }
-    return ranks.keys();
-}
+// QString GameBoard::findWinner()
+// {
+//     Player potentialWinner = players[0];
+//     for(Player player : players)
+//     {
+//         if(player.getScore() > potentialWinner.getScore())
+//         {
+//             potentialWinner = player;
+//         }
+//     }
+//     QString winnerColor = potentialWinner.getColor();
+//     return winnerColor;
+// }
 
 QStringList GameBoard::getRanking() const
 {
@@ -279,7 +269,7 @@ bool GameBoard::areAllPlayersDead() const
 
 void GameBoard::uncoverPlayerTile(Player *player)
 {
-    if (player == nullptr)
+    if (player == nullptr || !player->getIsAlive())
         return;
 
     if(uncoverExactTile(player->getRow(), player->getCol()))
@@ -288,10 +278,10 @@ void GameBoard::uncoverPlayerTile(Player *player)
         emit playerEliminated(player->getColor());
         if(areAllPlayersDead())
         {
-            QString color = findWinner();
-            QList<QString> colors = setRanks();
-            QStringList ranking = getRanking();
-            emit gameFinished(false, color, colors, ranking);
+            // QString color = findWinner();
+            // QList<QString> colors = setRanks();
+            // QStringList ranking = getRanking();
+            emit gameFinished(false, getRanking());
         }
     }
 }
@@ -362,7 +352,7 @@ void GameBoard::flagTileYellow()
 
 void GameBoard::flagExactTile(Player *player)
 {
-    if (player == nullptr)
+    if (player == nullptr || !player->getIsAlive())
         return;
 
     Cell *cell = getCell(player->getRow(), player->getCol());
@@ -394,6 +384,22 @@ void GameBoard::flagExactTile(Player *player)
             );
 
         addPoints(incorrectFlagPoints);
+    }
+}
+
+void GameBoard::checkGameFinished()
+{
+    if (gameOver)
+        return;
+
+    if (remainingMines == 0 || areAllPlayersDead())
+    {
+        gameOver = true;
+
+        emit gameFinished(
+            remainingMines == 0,
+            getRanking()
+            );
     }
 }
 
@@ -822,9 +828,9 @@ void GameBoard::decrementRemainingMines(Player *player)
 
     if (remainingMines == 0)
     {
-        QString color = findWinner();
-        QList<QString> colors = setRanks();
-        QStringList ranking = getRanking();
-        emit gameFinished(true, color, colors, ranking);
+        //QString color = findWinner();
+        //QList<QString> colors = setRanks();
+        //QStringList ranking = getRanking();
+        emit gameFinished(true, getRanking());
     }
 }

@@ -69,6 +69,6 @@
 		<file>images/tile_flag_ok_player_green.png</file>
 		<file>images/tile_flag_ok_player_red.png</file>
 		<file>images/tile_flag_ok_player_yellow.png</file>
-	<file>images/tzile.png</file>
+		<file>images/tzile.png</file>
     </qresource>
 </RCC>

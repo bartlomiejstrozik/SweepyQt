@@ -37,7 +37,7 @@ signals:
     void scoreChanged(int newScore);
     void playerScoreChanged(const QString &color, int newScore);
     void remainingMinesChanged(int newMinesAmount);
-    void gameFinished(bool boardClear, QString color, QList<QString> colors, QStringList ranking);
+    void gameFinished(bool boardClear, QStringList ranking);
     void playerEliminated(const QString &color);
 
 private slots:
@@ -73,8 +73,7 @@ private slots:
     void uncoverPlayerTile(Player* player);
     bool uncoverExactTile(int r, int c);
 
-    QString findWinner();
-    QList<QString> setRanks();
+    //QString findWinner();
     QStringList getRanking() const;
     bool areAllPlayersDead() const;
 
@@ -85,6 +84,8 @@ private slots:
     void flagTileYellow();
 
     void flagExactTile(Player* player);
+
+    void checkGameFinished();
 
 private:
     // Lista graczy wraz z możliwością dostania gracza o danym kolorze
@@ -128,6 +129,8 @@ private:
 
     // Funckja służąca do manipulacji statusem gry
     void decrementRemainingMines(Player *player);
+
+    bool gameOver = false;
 };
 
 #endif // GAMEBOARD_H

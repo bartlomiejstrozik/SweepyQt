@@ -243,35 +243,33 @@ void MainWindow::startGame()
 
     finishLabel->setVisible(false);
 
-    QLabel *placesLabel = new QLabel[4];
-    placesLabel[0].setAlignment(Qt::AlignLeft);
-    placesLabel[0].setStyleSheet(
-        "font-size: 24px;"
-        "font-weight: bold;"
-        "color: gold;"
-        );
-    placesLabel[0].setVisible(false);
-    placesLabel[1].setAlignment(Qt::AlignLeft);
-    placesLabel[1].setStyleSheet(
-        "font-size: 24px;"
-        "font-weight: bold;"
-        "color: silver;"
-        );
-    placesLabel[1].setVisible(false);
-    placesLabel[2].setAlignment(Qt::AlignLeft);
-    placesLabel[2].setStyleSheet(
-        "font-size: 24px;"
-        "font-weight: bold;"
-        "color: brown;"
-        );
-    placesLabel[2].setVisible(false);
-    placesLabel[3].setAlignment(Qt::AlignLeft);
-    placesLabel[3].setStyleSheet(
-        "font-size: 24px;"
-        "font-weight: bold;"
-        "color: black;"
-        );
-    placesLabel[3].setVisible(false);
+    QVector<QLabel*> placesLabel;
+
+    const QStringList placeColors = {
+        "gold",
+        "silver",
+        "brown",
+        "black"
+    };
+
+    for (int i = 0; i < 4; i++)
+    {
+        QLabel *label = new QLabel(gameWidget);
+
+        label->setAlignment(Qt::AlignLeft);
+
+        label->setStyleSheet(
+            QString(
+                "font-size: 24px;"
+                "font-weight: bold;"
+                "color: %1;"
+                ).arg(placeColors[i])
+            );
+
+        label->setVisible(false);
+
+        placesLabel.append(label);
+    }
 
     QLabel *finishIcon = new QLabel(gameWidget);
 
@@ -284,10 +282,12 @@ void MainWindow::startGame()
     layout->addWidget(minesLabel);
     layout->addWidget(finishLabel);
     layout->addWidget(finishIcon);
-    layout->addWidget(&placesLabel[0]);
-    layout->addWidget(&placesLabel[1]);
-    layout->addWidget(&placesLabel[2]);
-    layout->addWidget(&placesLabel[3]);
+
+    for (QLabel *label : placesLabel)
+    {
+        layout->addWidget(label);
+    }
+
     layout->addWidget(scrollArea, 1);
 
     // Połączenie sygnału zmiany punktacji i liczby pozostałych min z wyświetlaczem
@@ -364,7 +364,7 @@ void MainWindow::startGame()
             });
 
     connect(board, &GameBoard::gameFinished,
-            finishLabel, [finishLabel, finishIcon, scrollArea, board, placesLabel](bool boardClear, QString color, QList<QString> colors, QStringList ranking)
+            finishLabel, [finishLabel, finishIcon, scrollArea, board, placesLabel](bool boardClear, QStringList ranking)
             {
                 if (boardClear)
                 {
@@ -391,29 +391,22 @@ void MainWindow::startGame()
                 board->setVisible(false);
                 scrollArea->setVisible(false);
 
-                for(int i=0; i<4; i++)
+                QMap<QString, QString> playerNames = {
+                    {"blue", "Niebieski"},
+                    {"red", "Czerwony"},
+                    {"green", "Zielony"},
+                    {"yellow", "Żółty"}
+                };
+
+                for (int i = 0; i < ranking.size() &&
+                                i < placesLabel.size(); i++)
                 {
-                    if (QString(ranking.at(i)) == "blue")
-                    {
-                        QString placeTextBlue = QString("%1. miejsce: Niebieski").arg(i+1);
-                        placesLabel[i].setText(placeTextBlue);
-                    }
-                    else if (QString(ranking.at(i)) == "red")
-                    {
-                        QString placeTextBlue = QString("%1. miejsce: Czerowny").arg(i+1);
-                        placesLabel[i].setText(placeTextBlue);
-                    }
-                    else if (QString(ranking.at(i)) == "green")
-                    {
-                        QString placeTextBlue = QString("%1. miejsce: Zielony").arg(i+1);
-                        placesLabel[i].setText(placeTextBlue);
-                    }
-                    else if (QString(ranking.at(i)) == "yellow")
-                    {
-                        QString placeTextBlue = QString("%1. miejsce: Żółty").arg(i+1);
-                        placesLabel[i].setText(placeTextBlue);
-                    }
-                    placesLabel[i].setVisible(true);
+                    QString placeText = QString("%1. miejsce: %2")
+                    .arg(i + 1)
+                        .arg(playerNames.value(ranking.at(i)));
+
+                    placesLabel[i]->setText(placeText);
+                    placesLabel[i]->setVisible(true);
                 }
 
             });
